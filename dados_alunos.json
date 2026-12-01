@@ -201,7 +201,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 2,
@@ -405,7 +406,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 3,
@@ -609,7 +611,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 4,
@@ -813,7 +816,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 5,
@@ -1017,7 +1021,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 6,
@@ -1221,7 +1226,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 7,
@@ -1425,7 +1431,8 @@
         "faltas" : 4,
         "freq" : 97.5
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 8,
@@ -1629,7 +1636,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 9,
@@ -1833,7 +1841,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 10,
@@ -2037,6 +2046,7 @@
         "faltas" : 1,
         "freq" : 99.38
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   }
 ]
