@@ -201,7 +201,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 1,
@@ -813,7 +814,8 @@
         "faltas" : 0,
         "freq" : 100.0
       }
-    ]
+    ],
+    "acoesNapne" : [ ]
   },
   {
     "num_chamada" : 3,
