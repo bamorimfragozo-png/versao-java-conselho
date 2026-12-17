@@ -203,6 +203,8 @@ Pontos de atenção:
 - `secureFilename` remove diretórios e caracteres inseguros.
 - `salvarUpload` grava PDFs temporários com nome único (UUID) dentro de `uploads_tmp/`.
 
+**Correção importante:** o parser tinha um erro de posicionamento que fazia com que **somente a primeira parte** do formulário fosse lida corretamente. As partes seguintes (`napne`, `substituir`, `turma`) tinham os headers corrompidos e eram ignoradas — ou seja, o PDF do NAPNE nunca chegava ao processador quando enviado pelo dashboard. A correção ajusta o avanço de posição para o início do boundary de cada parte.
+
 ## 4. `GitHubSync.java`
 
 Sincroniza `dados_alunos.json` com o GitHub.
@@ -344,7 +346,8 @@ Classe responsável pela extração dos dados dos PDFs.
 
 ## 7. Pontos de atenção para manutenção
 
-- **NAPNE intermitente**: já foi causado por regex sensível a quebras de linha no PDF. Os padrões atuais foram corrigidos para tolerar espaços múltiplos entre palavras.
+- **NAPNE não era lido pelo dashboard**: a causa raiz era o parser multipart que descartava todas as partes após a primeira. Corrigido — agora `napne`, `substituir` e `turma` são lidos corretamente.
+- **NAPNE intermitente no PDF**: os padrões NAPNE também foram ajustados para tolerar quebras de linha/espaços extras nos rótulos.
 - **Concorrência**: `DADOS_LOCK` evita que duas gravações simultâneas leiam o mesmo estado antigo e sobrescrevam uma à outra.
 - **Upload temporário**: arquivos enviados via multipart são apagados ao final da requisição. O nome inclui UUID para evitar colisões.
 - **Sem PDFs no repositório**: o processamento inicial automático não produz dados. O sistema depende do upload manual em `/integracao` ou de um `dados_alunos.json` já existente (local ou remoto).
@@ -356,7 +359,8 @@ Classe responsável pela extração dos dados dos PDFs.
 
 - Compilação manual com `javac` usando as dependências do Maven local.
 - Compilação da pasta `versao-java-conselho-clean` (sem PDFs) — OK.
-- Processamento do PDF `BoletinsDuas2026.pdf` com o PDF NAPNE.
+- Processamento do PDF `BoletinsDuas2026.pdf` com o PDF NAPNE via linha de comando.
+- Processamento dos mesmos PDFs via `POST /api/processar-pdfs` em servidor local — reproduziu o bug do multipart e validou a correção.
 - Resultado validado: `2` alunos extraídos e `1` aluno marcado com `napne=true`, com `pneInfo` preenchido corretamente.
 
 ## 9. Recomendação sobre granularidade da documentação
