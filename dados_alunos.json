@@ -202,7 +202,9 @@
         "freq" : 100
       }
     ],
-    "acoesNapne" : [ ]
+    "acoesNapne" : [
+      "17/12/2026: bbbbbbbbbbbbbbbbb"
+    ]
   },
   {
     "num_chamada" : 2,
