@@ -13,23 +13,25 @@ O projeto é uma aplicação Java 21 empacotada como JAR executável. Ela possui
 Fluxo resumido:
 
 ```text
-PDFs (boletins + NAPNE)
+Usuário envia PDFs pela tela /integracao
         |
         v
-BoletimProcessor
+POST /api/processar-pdfs (multipart)
         |
         v
-lista de alunos em memória
+BoletimProcessor extrai alunos + dados NAPNE
         |
         v
-DashboardServer salva dados_alunos.json
+DashboardServer mescla e salva dados_alunos.json
         |
         v
 GitHubSync envia/baixa o JSON do repositório
         |
         v
-integracao.html consome /api/dados e /api/processar-pdfs
+integracao.html consome /api/dados e renderiza o dashboard
 ```
+
+**Importante:** este repositório **não inclui PDFs**. Todo o processamento acontece a partir dos arquivos enviados pelo usuário na tela `/integracao`.
 
 ## 2. Arquivos do projeto
 
@@ -137,8 +139,7 @@ Classe principal do servidor.
 
 - `DADOS_JSON`: nome do arquivo de dados.
 - `UPLOAD_DIR`: diretório temporário para uploads.
-- `PDFs_BOLETINS`: PDFs padrão de boletins.
-- `PDF_NAPNE`: PDF padrão de NAPNE.
+- `PDFs_BOLETINS` e `PDF_NAPNE`: nomes de PDFs usados pelo processamento inicial opcional. **Os arquivos não são distribuídos neste repositório**, então essa etapa simplesmente não encontra PDFs e segue sem dados até o primeiro upload.
 - `MAPPER`: `ObjectMapper` do Jackson configurado para JSON indentado.
 - `DADOS_LOCK`: trava usada para serializar leituras/gravações do JSON.
 
@@ -148,7 +149,7 @@ Ordem de execução:
 
 1. Verifica se `--processar-pdfs` foi passado.
 2. Tenta baixar `dados_alunos.json` do GitHub.
-3. Chama `garantirDados`, que processa os PDFs iniciais se necessário.
+3. Chama `garantirDados`, que tenta processar PDFs iniciais **se existirem** no diretório de trabalho ou no classpath. Como o repositório não inclui PDFs, na prática essa etapa só gera avisos e não altera nada.
 4. Se for reprocessamento ou se não havia JSON remoto, envia o JSON ao GitHub.
 5. Sobe o servidor HTTP na porta definida por `PORT` ou `8080`.
 
@@ -200,7 +201,7 @@ Pontos de atenção:
 - `parseMultipart` separa headers e conteúdo de cada parte.
 - `extrairParam` trata `name`, `filename` e `filename*`.
 - `secureFilename` remove diretórios e caracteres inseguros.
-- `salvarUpload` grava PDFs temporários com nome único.
+- `salvarUpload` grava PDFs temporários com nome único (UUID) dentro de `uploads_tmp/`.
 
 ## 4. `GitHubSync.java`
 
@@ -316,11 +317,12 @@ Classe responsável pela extração dos dados dos PDFs.
 ### 6.1 Abertura do sistema
 
 1. `DashboardServer.main` executa.
-2. `GitHubSync.pull` tenta atualizar `dados_alunos.json`.
-3. `garantirDados` processa PDFs se o JSON não existir ou se `--processar-pdfs` for usado.
+2. `GitHubSync.pull` tenta atualizar `dados_alunos.json` a partir do repositório.
+3. `garantirDados` procura PDFs iniciais; como não existem no repositório, nada é processado.
 4. O servidor HTTP é iniciado.
 5. O navegador acessa `/integracao`.
 6. O frontend chama `/api/dados`.
+7. O usuário envia PDFs pela tela, e o fluxo de upload (seção 6.2) alimenta o sistema.
 
 ### 6.2 Upload de PDFs pelo dashboard
 
@@ -344,14 +346,16 @@ Classe responsável pela extração dos dados dos PDFs.
 
 - **NAPNE intermitente**: já foi causado por regex sensível a quebras de linha no PDF. Os padrões atuais foram corrigidos para tolerar espaços múltiplos entre palavras.
 - **Concorrência**: `DADOS_LOCK` evita que duas gravações simultâneas leiam o mesmo estado antigo e sobrescrevam uma à outra.
-- **Upload temporário**: arquivos enviados via multipart são apagados ao final da requisição. O nome agora inclui UUID para evitar colisões.
+- **Upload temporário**: arquivos enviados via multipart são apagados ao final da requisição. O nome inclui UUID para evitar colisões.
+- **Sem PDFs no repositório**: o processamento inicial automático não produz dados. O sistema depende do upload manual em `/integracao` ou de um `dados_alunos.json` já existente (local ou remoto).
 - **GitHub opcional**: sem `GITHUB_TOKEN`/`GITHUB_REPO`, o sistema continua funcionando só com arquivo local.
 - **JSON local vs remoto**: se o remoto falhar, o servidor usa o arquivo local. Se o arquivo local estiver desatualizado, pode parecer que o NAPNE “sumiu”.
-- **Reprocessamento**: para forçar nova leitura dos PDFs iniciais, execute o JAR com `--processar-pdfs`.
+- **Reprocessamento**: a flag `--processar-pdfs` só tem efeito se os PDFs esperados existirem no diretório de trabalho ou no classpath; sem eles, use o upload do dashboard.
 
 ## 8. Verificações executadas
 
 - Compilação manual com `javac` usando as dependências do Maven local.
+- Compilação da pasta `versao-java-conselho-clean` (sem PDFs) — OK.
 - Processamento do PDF `BoletinsDuas2026.pdf` com o PDF NAPNE.
 - Resultado validado: `2` alunos extraídos e `1` aluno marcado com `napne=true`, com `pneInfo` preenchido corretamente.
 
