@@ -6,7 +6,7 @@ Para uma explicação técnica detalhada de cada arquivo e fluxo, veja [DOCUMENT
 
 ## O que o sistema faz
 
-- Lê PDFs de boletins e extrai alunos, turmas, disciplinas, notas, faltas e frequência.
+- Lê PDFs de boletins enviados pelo usuário e extrai alunos, turmas, disciplinas, notas, faltas e frequência.
 - Lê um PDF complementar do NAPNE/SUAP e associa informações como necessidades especiais, transtorno, superdotação e observações.
 - Mostra um dashboard web para consultar alunos, disciplinas, médias, frequência e pareceres NAPNE.
 - Permite editar no navegador informações de NAPNE, ações pedagógicas e deliberações do conselho.
@@ -19,9 +19,11 @@ Para uma explicação técnica detalhada de cada arquivo e fluxo, veja [DOCUMENT
 - `src/main/java/br/sp/dashboard/GitHubSync.java` — sincronização do JSON com o GitHub.
 - `src/main/java/br/sp/readPDF/BoletimProcessor.java` — leitura dos PDFs e geração dos dados dos alunos.
 - `src/main/resources/integracao.html` — interface web principal.
-- `src/main/resources/pdfs/` — PDFs usados no processamento inicial.
+- `src/main/resources/manifest.webmanifest` e `icon.svg` — recursos do PWA.
 - `dados_alunos.json` — arquivo de dados gerado/editado pelo sistema.
 - `Dockerfile` e `render.yaml` — empacotamento e deploy.
+
+**Nota:** os PDFs de exemplo **não** fazem parte do repositório. Os dados são sempre alimentados pelo upload feito na tela `/integracao`.
 
 ## Como executar
 
@@ -57,4 +59,5 @@ docker run -p 8080:8080 versao-java-conselho
 
 - O sistema foi ajustado para reconhecer os rótulos do NAPNE mesmo quando o PDF quebra palavras em várias linhas.
 - As gravações no JSON agora usam uma trava interna para evitar que duas requisições simultâneas sobrescrevam dados uma da outra.
-- Se o NAPNE não aparecer após atualizar PDFs, rode o processamento novamente ou use `--processar-pdfs` para forçar a releitura dos PDFs iniciais.
+- Os PDFs são enviados manualmente pela tela de integração; não há PDFs embutidos no projeto.
+- Se o NAPNE não aparecer após enviar os PDFs, processe novamente pela tela `/integracao` — o PDF do NAPNE é opcional, mas necessário para preencher `pneInfo`.
